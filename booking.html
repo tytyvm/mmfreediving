@@ -937,22 +937,9 @@
       footer { flex-direction: column; gap: 1rem; text-align: center; }
       .btn-row { flex-direction: column-reverse; gap: 1rem; align-items: stretch; text-align: center; }
     }
-  /* ── ANNOUNCEMENT BANNER ── */
-  .announce-banner { position:fixed; top:0; left:0; right:0; z-index:300; background:#e87c3e; color:#fff; text-align:center; padding:0.65rem 3rem; font-size:0.72rem; letter-spacing:0.16em; text-transform:uppercase; display:flex; align-items:center; justify-content:center; gap:1rem; }
-  .announce-banner a { color:#fff; text-decoration:underline; text-underline-offset:3px; font-weight:400; white-space:nowrap; }
-  .announce-close { position:absolute; right:1rem; background:none; border:none; color:#fff; font-size:1.1rem; cursor:pointer; opacity:0.7; line-height:1; padding:0.2rem 0.4rem; }
-  .announce-close:hover { opacity:1; }
-  body.banner-visible nav { top:var(--banner-h, 38px); }
   </style>
 </head>
-<body class="banner-visible">
-
-<!-- ── ANNOUNCEMENT BANNER ── -->
-<div class="announce-banner" id="announceBanner">
-  <span>Classes now available — <strong>August 1</strong></span>
-  <a href="booking.html">Book Now →</a>
-  <button class="announce-close" onclick="document.getElementById('announceBanner').remove(); document.body.classList.remove('banner-visible');" aria-label="Close">×</button>
-</div>
+<body>
 
 <!-- ── NAV ── -->
 <nav>
@@ -1063,9 +1050,11 @@
   <!-- ═══ STEP 2: SELECT DATE ═══ -->
   <div class="step-panel" id="step2">
     <h2 class="step-title">Pick your weekend</h2>
-    <p class="step-subtitle">Each course is a 2-day weekend package (Saturday + Sunday). Select a weekend below.</p>
+    <p class="step-subtitle" id="dateStepSubtitle">Each course is a 2-day weekend package (Saturday + Sunday). Select a weekend below.</p>
 
-    <div class="calendar-wrap">
+    <p class="step-subtitle" id="noDates" hidden>No group course dates are scheduled right now. <a href="index.html#contact" style="color:var(--ocean);">Contact us</a> to ask about upcoming weekends, or <a href="private.html" style="color:var(--ocean);">book a private session</a>.</p>
+
+    <div class="calendar-wrap" id="calendarWrap">
       <div class="cal-header">
         <button class="cal-nav-btn" onclick="changeMonth(-1)">&#8592;</button>
         <span class="cal-month" id="calMonth"></span>
@@ -1285,7 +1274,7 @@
   };
 
   let currentStep = 1;
-  let calendarDate = new Date(2026, 7, 1); // Start on August 2026
+  let calendarDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
   // ── COURSE SELECTION ──
   function selectCourse(el) {
@@ -1326,14 +1315,29 @@
   }
 
   // ── CALENDAR ──
-  // Hardcoded available sessions — { year, month (0-indexed), day, label }
+  // Add upcoming sessions here: { year, month (0-indexed), day } where day is the Saturday.
+  // e.g. { year: 2027, month: 2, day: 6 } = March 6 + 7, 2027. Past sessions are hidden automatically.
   const AVAILABLE_SESSIONS = [
-    { year: 2026, month: 7, day: 1,  label: 'Aug 1 – Aug 2'  }    // August 1 (Sat) + August 2 (Sun)
   ];
+
+  const UPCOMING_SESSIONS = AVAILABLE_SESSIONS
+    .filter(s => new Date(s.year, s.month, s.day) >= new Date().setHours(0, 0, 0, 0))
+    .sort((a, b) => new Date(a.year, a.month, a.day) - new Date(b.year, b.month, b.day));
+
+  if (UPCOMING_SESSIONS.length) {
+    // Open the calendar on the next available session
+    calendarDate = new Date(UPCOMING_SESSIONS[0].year, UPCOMING_SESSIONS[0].month, 1);
+  } else {
+    // Nothing scheduled: replace the calendar with a contact prompt
+    document.getElementById('dateStepSubtitle').hidden = true;
+    document.getElementById('calendarWrap').style.display = 'none';
+    document.getElementById('btn2').style.display = 'none';
+    document.getElementById('noDates').hidden = false;
+  }
 
   function getAvailableDates(year, month) {
     // Return sessions that start in this year/month
-    return AVAILABLE_SESSIONS.filter(s => s.year === year && s.month === month);
+    return UPCOMING_SESSIONS.filter(s => s.year === year && s.month === month);
   }
 
   function renderCalendar() {
@@ -1612,19 +1616,6 @@
   }
 
   // ── HAMBURGER ──
-  // ── KEEP NAV CLEAR OF THE ANNOUNCEMENT BANNER (handles banner wrapping on mobile) ──
-  (function () {
-    const banner = document.getElementById('announceBanner');
-    function syncBannerHeight() {
-      const h = (banner && document.body.classList.contains('banner-visible')) ? banner.offsetHeight : 0;
-      document.documentElement.style.setProperty('--banner-h', h + 'px');
-    }
-    syncBannerHeight();
-    window.addEventListener('load', syncBannerHeight);
-    window.addEventListener('resize', syncBannerHeight, { passive: true });
-    window.addEventListener('orientationchange', syncBannerHeight);
-  })();
-
   const hamburger = document.getElementById('hamburger');
   const mobileMenu = document.getElementById('mobileMenu');
   hamburger.addEventListener('click', () => {
