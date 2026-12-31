@@ -387,9 +387,8 @@
       <p class="section-label" style="justify-content:center;">Get in Touch</p>
       <h2 class="contact-cta-title">Let's build<br><em>your session.</em></h2>
       <p class="contact-cta-sub">Tell us what you're working on, your availability, and where you're based — and we'll put together a session that fits. Pricing is discussed directly based on duration and focus.</p>
-      <form class="contact-form" name="private-inquiry" method="POST" action="/thank-you" data-netlify="true" data-netlify-honeypot="bot-field">
-        <input type="hidden" name="form-name" value="private-inquiry" />
-        <input type="hidden" name="bot-field" style="display:none" />
+      <form class="contact-form" id="privateForm" novalidate>
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
         <div class="form-row">
           <div class="form-group">
             <label>First Name</label>
@@ -479,6 +478,50 @@
     const rect = el.getBoundingClientRect();
     rect.top < window.innerHeight ? el.classList.add('visible') : observer.observe(el);
   });
+</script>
+
+<!-- Contact form -> backend (AI reply / owner notification) -->
+<script>
+(function () {
+  var form = document.getElementById('privateForm');
+  if (!form) return;
+  var CONTACT_URL = 'https://mmfreediving-backend.onrender.com/contact';
+  var btn = form.querySelector('.form-submit');
+  var val = function (n) { var el = form.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; };
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!val('first-name') || !val('email')) {
+      alert('Please add your first name and email so we can reply.');
+      return;
+    }
+    var details = [
+      'Interested in: Private Session',
+      val('experience') && 'Experience: ' + val('experience'),
+      val('message')
+    ].filter(Boolean).join('\n');
+    var payload = {
+      name: (val('first-name') + ' ' + val('last-name')).trim(), email: val('email'),
+      question: details, website: val('_honey')
+    };
+    var label = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+    fetch(CONTACT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(function (r) { return r.json().catch(function () { return {}; }); })
+    .then(function (d) {
+      if (d && d.ok) { window.location.href = 'thank-you.html'; }
+      else { throw new Error('server'); }
+    })
+    .catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+      alert("Something went wrong sending your message. Please email us directly at mmfreediving@gmail.com and we'll get right back to you.");
+    });
+  });
+})();
 </script>
 
 <!-- MM Freediving chat widget -->
