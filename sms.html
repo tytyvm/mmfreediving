@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Text Updates — MM Freediving</title>
-<meta name="description" content="Sign up to get freediving course info and booking updates from MM Freediving by text." />
+<title>Contact &amp; Text Updates — MM Freediving</title>
+<meta name="description" content="Ask MM Freediving about courses, dates and booking, with optional text updates." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,11 +21,13 @@
   .lead{color:var(--muted);margin-bottom:26px}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 24px}
   label.fld{display:block;font-weight:600;font-size:14px;margin-bottom:7px;color:var(--ink)}
-  input[type=tel],input[type=text]{width:100%;padding:13px 14px;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
-  input[type=tel]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,110,168,.15)}
+  input[type=tel],input[type=text],input[type=email],textarea{width:100%;margin-bottom:16px;padding:13px 14px;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+  input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,110,168,.15)}
   .consent{display:flex;gap:11px;align-items:flex-start;margin:18px 0 6px}
   .consent input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
   .consent label{font-size:13.5px;color:var(--muted);line-height:1.55}
+  .trap{position:absolute!important;left:-9999px}
+  .btn:disabled{opacity:.6;cursor:default}
   .btn{margin-top:18px;width:100%;padding:14px;font-size:16px;font-weight:600;font-family:inherit;color:#fff;background:var(--accent);border:none;border-radius:9px;cursor:pointer;transition:background .15s}
   .btn:hover{background:var(--accent-d)}
   .err{color:#b42318;font-size:13.5px;margin-top:10px;display:none}
@@ -39,45 +41,78 @@
 <body>
   <div class="bar"><div class="wrap"><a class="brand" href="https://mmfreediving.com">MM Freediving</a></div></div>
   <main class="wrap">
-    <h1>Get course updates by text</h1>
-    <p class="lead">Drop your number and we'll text you about freediving course dates, scheduling, and booking — straight from MM Freediving in Jupiter, FL.</p>
+    <h1>Ask about freediving courses</h1>
+    <p class="lead">Send us your question about course dates, scheduling or booking. We'll reply by email. If you'd like texts too, you can choose that below.</p>
 
     <div class="card">
-      <div id="form">
-        <label class="fld" for="phone">Mobile number</label>
-        <input type="tel" id="phone" name="phone" placeholder="(561) 555-0148" autocomplete="tel" />
+      <form id="form" novalidate>
+        <label class="fld" for="name">Name</label>
+        <input type="text" id="name" name="name" autocomplete="name" maxlength="100" />
+
+        <label class="fld" for="email">Email (required)</label>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="200" required />
+
+        <label class="fld" for="question">Your question</label>
+        <textarea id="question" name="question" rows="4" maxlength="2000"></textarea>
+
+        <label class="fld" for="phone">Mobile number (optional)</label>
+        <input type="tel" id="phone" name="phone" placeholder="(561) 555-0148" autocomplete="tel" maxlength="30" />
 
         <div class="consent">
           <input type="checkbox" id="agree" name="agree" />
-          <label for="agree">I agree to receive recurring text messages from MM Freediving about courses, scheduling, and bookings. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">SMS Terms</a>.</label>
+          <label for="agree"><b>Optional:</b> I agree to receive recurring text messages from MM Freediving about courses, scheduling, and bookings at the number above. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase or of using any of our services. See our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">SMS Terms</a>.</label>
         </div>
 
-        <button type="button" class="btn" id="submit">Text me updates</button>
-        <p class="err" id="err">Please enter your mobile number and check the box to agree.</p>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap" />
 
-        <p class="fine">You can also just call or text us at our business number and we'll reply — the same terms above apply. We never sell or share your number with third parties for marketing.</p>
-      </div>
+        <button type="submit" class="btn" id="submit">Send</button>
+        <p class="err" id="err" role="alert"></p>
 
-      <div class="ok" id="ok">
-        <h2>You're signed up 🤿</h2>
-        <p>Thanks! You'll hear from MM Freediving by text. Reply STOP at any time to opt out, or HELP for help.</p>
+        <p class="fine">You can send this form without a mobile number and without ticking the box. We never sell or share your number with third parties for marketing.</p>
+      </form>
+
+      <div class="ok" id="ok" role="status">
+        <h2>Thanks, we got it 🤿</h2>
+        <p id="oktext"></p>
       </div>
     </div>
   </main>
-  <footer><div class="wrap">© 2026 MM Freediving · Jupiter / Palm Beach Gardens, FL · <a href="privacy.html">Privacy</a> · <a href="terms.html">SMS Terms</a></div></footer>
+  <footer><div class="wrap">© 2026 MM Freediving · operated as a sole proprietorship in Jupiter / Palm Beach Gardens, FL · <a href="privacy.html">Privacy</a> · <a href="terms.html">SMS Terms</a></div></footer>
 
   <script>
-    var btn = document.getElementById('submit');
-    var phone = document.getElementById('phone');
-    var agree = document.getElementById('agree');
-    var err = document.getElementById('err');
-    btn.addEventListener('click', function(){
-      var ok = phone.value.replace(/\D/g,'').length >= 10 && agree.checked;
-      if(!ok){ err.style.display='block'; return; }
-      err.style.display='none';
-      // To wire this to your backend later, POST { phone: phone.value } here.
-      document.getElementById('form').style.display='none';
-      document.getElementById('ok').style.display='block';
+    var API = 'https://mmfreediving-backend.onrender.com/contact';
+    var $ = function(id){ return document.getElementById(id); };
+    function fail(msg){ $('err').textContent = msg; $('err').style.display = 'block'; }
+
+    $('form').addEventListener('submit', async function(e){
+      e.preventDefault();
+      $('err').style.display = 'none';
+      var agree = $('agree').checked;
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())){ return fail('Please enter your email address.'); }
+      if(agree && $('phone').value.replace(/\D/g,'').length < 10){
+        return fail('Please enter your mobile number, or untick the text message box.');
+      }
+      $('submit').disabled = true;
+      $('submit').textContent = 'Sending…';
+      try {
+        var r = await fetch(API, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            name: $('name').value, email: $('email').value, question: $('question').value,
+            phone: $('phone').value, agree_texts: agree, website: $('website').value
+          })
+        });
+        if(!r.ok) throw new Error(r.status);
+        $('oktext').textContent = "We'll reply by email." +
+          (agree ? " You also agreed to texts from MM Freediving. Reply STOP to any text to opt out, or HELP for help." : '');
+        $('form').style.display = 'none';
+        $('ok').style.display = 'block';
+      } catch(err) {
+        fail("Sorry, that didn't send. Please email us at mmfreediving@gmail.com instead.");
+        $('submit').disabled = false;
+        $('submit').textContent = 'Send';
+      }
     });
   </script>
 </body>
