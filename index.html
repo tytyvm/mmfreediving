@@ -1284,10 +1284,14 @@
       alert('Please add your first name and email so we can reply.');
       return;
     }
+    var details = [
+      val('interested-in') && 'Interested in: ' + val('interested-in'),
+      val('experience') && 'Experience: ' + val('experience'),
+      val('message')
+    ].filter(Boolean).join('\n');
     var payload = {
-      firstName: val('first-name'), lastName: val('last-name'), email: val('email'),
-      interest: val('interested-in'), experience: val('experience'),
-      message: val('message'), honey: val('_honey')
+      name: (val('first-name') + ' ' + val('last-name')).trim(), email: val('email'),
+      question: details, website: val('_honey')
     };
     var label = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
