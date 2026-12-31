@@ -838,47 +838,6 @@
       .form-row { grid-template-columns: 1fr; }
       footer { flex-direction: column; gap: 1rem; text-align: center; }
     }
-  /* ── ANNOUNCEMENT BANNER ── */
-  .announce-banner {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 300;
-    background: var(--sunset);
-    color: #fff;
-    text-align: center;
-    padding: 0.65rem 3rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-  }
-  .announce-banner a {
-    color: #fff;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    font-weight: 400;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .announce-banner a:hover { opacity: 0.85; }
-  .announce-close {
-    position: absolute;
-    right: 1rem;
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 1.1rem;
-    cursor: pointer;
-    opacity: 0.7;
-    line-height: 1;
-    padding: 0.2rem 0.4rem;
-  }
-  .announce-close:hover { opacity: 1; }
-  body.banner-visible nav { top: var(--banner-h, 38px); }
-  body.banner-visible .mobile-menu { padding-top: var(--banner-h, 38px); }
     /* ── Floating SMS signup bubble ── */
     .sms-bubble {
       position: fixed;
@@ -913,14 +872,7 @@
     }
   </style>
 </head>
-<body class="banner-visible">
-
-<!-- ── ANNOUNCEMENT BANNER ── -->
-<div class="announce-banner" id="announceBanner">
-  <span>Classes now available — <strong>August 1</strong></span>
-  <a href="booking.html">Book Now →</a>
-  <button class="announce-close" onclick="document.getElementById('announceBanner').remove(); document.body.classList.remove('banner-visible');" aria-label="Close">×</button>
-</div>
+<body>
 
 <!-- ── NAV ── -->
 <nav id="mainNav">
@@ -1044,7 +996,7 @@
     <div class="book-inner">
       <p class="section-label reveal" style="justify-content:center;">Book</p>
       <h2 class="book-title reveal reveal-d1">Ready to hold<br><em>your breath?</em></h2>
-      <p class="book-sub reveal reveal-d2">Summer slots fill quickly. Courses run weekends throughout the season along South Florida's coast. Select your course and book directly below.</p>
+      <p class="book-sub reveal reveal-d2">Courses run on weekends along South Florida's coast. Select your course and book directly below.</p>
       <div class="book-options reveal reveal-d3">
         <div class="book-option">
           <div class="book-option-title">Level 1 Course</div>
@@ -1060,7 +1012,7 @@
       <div class="reveal reveal-d4" style="margin-top:2rem;">
         <a href="booking.html" class="btn-primary" style="display:inline-block;padding:1.1rem 3rem;font-size:0.72rem;">Book Now & Pay Online</a>
       </div>
-      <p class="book-note reveal" style="margin-top:1.5rem;">Secure online payment powered by Square. Pay in full or reserve with a $200 deposit.<br>Early bird discount available — $30 off your first summer session. Contact us to redeem.</p>
+      <p class="book-note reveal" style="margin-top:1.5rem;">Secure online payment powered by Square. Pay in full or reserve with a $200 deposit.</p>
     </div>
   </div>
 </section>
@@ -1155,19 +1107,6 @@
 
 <script>
   // ── HAMBURGER MENU ──
-  // ── KEEP NAV CLEAR OF THE ANNOUNCEMENT BANNER (handles banner wrapping on mobile) ──
-  (function () {
-    const banner = document.getElementById('announceBanner');
-    function syncBannerHeight() {
-      const h = (banner && document.body.classList.contains('banner-visible')) ? banner.offsetHeight : 0;
-      document.documentElement.style.setProperty('--banner-h', h + 'px');
-    }
-    syncBannerHeight();
-    window.addEventListener('load', syncBannerHeight);
-    window.addEventListener('resize', syncBannerHeight, { passive: true });
-    window.addEventListener('orientationchange', syncBannerHeight);
-  })();
-
   const hamburger = document.getElementById('hamburger');
   const mobileMenu = document.getElementById('mobileMenu');
 
